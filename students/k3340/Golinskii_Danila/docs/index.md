@@ -53,7 +53,7 @@ PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Г�
 Hello, client
 ```
 
-![Вывод терминала при проверке задания 1](images/terminal-1.png)
+![Протокол запуска и проверки задания 1](images/powershell-1.png)
 
 ## 2. Вычисления через TCP
 
@@ -95,7 +95,7 @@ PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Г�
 Площадь параллелограмма = 12.5
 ```
 
-![Вывод терминала при проверке задания 2](images/terminal-2.png)
+![Протокол запуска и проверки задания 2](images/powershell-2.png)
 
 ## 3. HTML-страница по HTTP
 
@@ -128,7 +128,7 @@ Connection: close
 <h1>Страница с HTTP-сервера</h1>
 ```
 
-![Вывод терминала при проверке задания 3](images/terminal-3.png)
+![Протокол запуска и проверки задания 3](images/powershell-3.png)
 
 ## 4. Многопользовательский TCP-чат
 
@@ -175,7 +175,7 @@ D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Гол�
 Алиса: Как дела?
 ```
 
-![Вывод терминала при проверке задания 4](images/terminal-4.png)
+![Протокол запуска и проверки задания 4](images/powershell-4.png)
 
 ## 5. Журнал оценок с GET и POST
 
@@ -227,7 +227,7 @@ Connection: close
 <tr><th scope="row">Математика</th><td>5, 4</td></tr>
 ```
 
-![Вывод терминала при проверке задания 5](images/terminal-5.png)
+![Протокол запуска и проверки задания 5](images/powershell-5.png)
 
 ## Вывод
 
