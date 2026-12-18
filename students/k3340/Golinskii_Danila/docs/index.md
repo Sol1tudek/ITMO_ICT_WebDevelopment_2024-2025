@@ -6,23 +6,17 @@
 
 ## Запуск
 
-Команды ниже выполняются из папки `Lr1`. Для всех пяти заданий достаточно стандартной библиотеки Python 3. Сначала запустите сервер. Для заданий 1, 2 и 4 откройте второй терминал в той же папке и запустите клиент. Серверы принимают подключения на этом компьютере, остановка — **Ctrl+C**.
+Команды в каждом задании приведены для Windows PowerShell и проекта в `D:\LAB1`. Полные пути позволяют запускать программы из любой папки. На другом компьютере замените пути к Python и файлам задания на свои.
 
-Адрес `127.0.0.1` указывает на компьютер читателя. Чтобы открыть страницу или заполнить журнал, сначала запустите соответствующий сервер у себя. На GitHub Pages результаты можно посмотреть прямо в разделах «Пример работы».
+Сначала запустите сервер и оставьте окно открытым. Для каждого клиента откройте отдельное окно PowerShell. Чтобы остановить сервер, нажмите **Ctrl+C**.
 
-В каждой вкладке PowerShell перейдите из корня репозитория в каталог с заданиями.
-
-```powershell
-Set-Location students/k3340/Golinskii_Danila/Lr1
-```
-
-| № | Запуск сервера | Подключение |
+| Задание | Порт | Как подключиться |
 |---|---|---|
-| 1 | `python task1/server.py` | `python task1/client.py` |
-| 2 | `python task2/server.py` | `python task2/client.py` |
-| 3 | `python task3/server.py` | Открыть локально `http://127.0.0.1:8003/` |
-| 4 | `python task4/server.py` | `python task4/client.py` в отдельном терминале каждого участника |
-| 5 | `python task5/server.py` | Открыть локально `http://127.0.0.1:8005/` |
+| 1. UDP | 8001 | Запустить клиент во втором окне |
+| 2. Калькулятор | 8002 | Запустить клиент во втором окне |
+| 3. HTTP-страница | 8003 | Открыть `http://127.0.0.1:8003/` в браузере |
+| 4. Чат | 8004 | Запустить по клиенту для каждого участника |
+| 5. Журнал | 8005 | Открыть `http://127.0.0.1:8005/` в браузере |
 
 ## 1. Обмен сообщениями по UDP
 
@@ -39,23 +33,23 @@ Set-Location students/k3340/Golinskii_Danila/Lr1
 
 ```powershell
 # Терминал 1
-python task1/server.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task1\server.py"
 
 # Терминал 2
-python task1/client.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task1\client.py"
 ```
 
 ### Пример работы
 
 ```text
-PS> python task1/server.py
+PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task1\server.py"
 UDP-сервер слушает 127.0.0.1:8001
 127.0.0.1:57654 — Hello, server
 127.0.0.1:57655 — Hello, server
 
-PS> python task1/client.py
+PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task1\client.py"
 Hello, client
-PS> python task1/client.py
+PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task1\client.py"
 Hello, client
 ```
 
@@ -83,17 +77,17 @@ Hello, client
 
 ```powershell
 # Терминал 1
-python task2/server.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task2\server.py"
 
 # Терминал 2
-python task2/client.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task2\client.py"
 # Введите 8, затем 5, затем 2,5. После каждого значения нажмите Enter.
 ```
 
 ### Пример работы
 
 ```text
-PS> python task2/client.py
+PS> D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task2\client.py"
 Ваш номер в журнале: 8
 Вариант 4. Площадь параллелограмма
 Основание: 5
@@ -113,7 +107,7 @@ PS> python task2/client.py
 
 ```powershell
 # Терминал 1
-python task3/server.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task3\server.py"
 
 # Терминал 2
 curl.exe -i http://127.0.0.1:8003/
@@ -151,16 +145,16 @@ Connection: close
 
 ```powershell
 # Терминал 1
-python task4/server.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task4\server.py"
 
-# Терминал 2
-python task4/client.py  # введите имя Алиса
+# Терминал 2 — Алиса
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task4\client.py"
 
-# Терминал 3
-python task4/client.py  # введите имя Борис
+# Терминал 3 — Борис
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task4\client.py"
 
-# Терминал 4
-python task4/client.py  # введите имя Ева
+# Терминал 4 — Ева
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task4\client.py"
 ```
 
 После входа всех участников введите в окне Алисы `Привет!`, затем `Как дела?`. Прочитайте ответы в окнах Бориса и Евы. Для выхода каждый участник вводит `/quit`.
@@ -201,13 +195,13 @@ python task4/client.py  # введите имя Ева
 
 ```powershell
 # Терминал 1
-python task5/server.py
+D:\LAB1\venv\Scripts\python.exe "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task5\server.py"
 
 # Терминал 2
 curl.exe -i --data-urlencode "subject=Математика" -d "grade=5" http://127.0.0.1:8005/
 curl.exe -i --data-urlencode "subject=математика" -d "grade=4" http://127.0.0.1:8005/
 curl.exe -i http://127.0.0.1:8005/
-Get-Content -Encoding utf8 task5/grades.json
+Get-Content -Encoding utf8 "D:\LAB1\students\K3340\laboratory_works\Голинский_Данила\laboratory_work_1\task5\grades.json"
 ```
 
 ### Пример работы
