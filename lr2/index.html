@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЛР 2. Доска заданий — Лабораторные работы по веб-программированию</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #172c39; font: 17px/1.6 system-ui, sans-serif }
+    header { background: #183b49; color: white; padding: 1rem max(5vw, 1rem); display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap }
+    header small { color: #d1e6e8 }
+    header a { color: inherit; text-decoration: none }
+    .layout { max-width: 83rem; margin: auto; display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; padding: 2rem }
+    aside { align-self: start; position: sticky; top: 1rem; max-height: 92vh; overflow: auto; font-size: 16px }
+    aside nav { display: grid; gap: .35rem; margin: .55rem 0 1.4rem }
+    a { color: #14616d; text-underline-offset: .15em }
+    aside a { text-decoration: none }
+    aside a:hover, [aria-current] { text-decoration: underline }
+    [aria-current] { font-weight: 700 }
+    main { min-width: 0; overflow-wrap: anywhere }
+    img { display: block; max-width: 100%; height: auto; border: 1px solid #d5dfe2; border-radius: 5px }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; padding: 1rem; background: #edf3f4 }
+    table { display: block; overflow: auto; border-collapse: collapse }
+    td,th { border: 1px solid #cad7db; padding: .5rem; min-width: 7rem }
+    h1,h2,h3 { line-height: 1.25; scroll-margin-top: 1rem }
+    h2 { margin-top: 2.5rem }
+    main p:has(> a > img) { margin-bottom: .35rem }
+    main p:has(> a > img) + p:has(> em:first-child) { margin-top: 0; font-size: .9em; color: #48606a }
+    @media (max-width: 850px) {
+      .layout { display: block; padding: 1rem }
+      aside { position: static; max-height: none; border-bottom: 1px solid #cad7db }
+      aside nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem }
+      .toc { display: none }
+      h1 { font-size: 1.7rem }
+      h2 { font-size: 1.35rem }
+      body { font-size: 16px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong><a href="../index.html">Веб-программирование · Лабораторные работы</a></strong>
+    <small>Голинский Данила · K3340</small>
+  </header>
+  <div class="layout">
+    <aside>
+      <strong>Отчёты</strong>
+      <nav aria-label="Отчёты">
+        
+        <a href="../index.html">ЛР 1. Работа с сокетами</a>
+        
+        <a href="practice1.html">Практика 2.1</a>
+        
+        <a href="practice2.html">Практика 2.2</a>
+        
+        <a href="practice3.html">Практика 2.3</a>
+        
+        <a href="index.html" aria-current="page">ЛР 2. Доска заданий</a>
+        
+        <a href="interfaces.html">Интерфейсы и права</a>
+        
+        <a href="defence.html">Проверка и защита</a>
+        
+      </nav>
+      <div class="toc">
+        <strong>Оглавление</strong>
+        <nav aria-label="Оглавление">
+          
+          <a href="#_1">Запуск</a>
+          
+          <a href="#_2">Модель данных</a>
+          
+          <a href="#django">Как Django обрабатывает ответ</a>
+          
+          <a href="#_3">Принятые правила</a>
+          
+          <a href="#_4">Вывод</a>
+          
+        </nav>
+      </div>
+    </aside>
+    <main><h1 id="lab2">Лабораторная работа № 2. Доска домашних заданий</h1>
+<p><strong>Выполнил</strong> Голинский Данила Владимирович, группа <strong>K3340</strong>. <strong>Вариант 2</strong>.</p>
+<p>Цель работы — создать на Django сайт, где учитель выдаёт задания всему классу, а каждый ученик сдаёт своё решение. По <a href="https://rendex85.github.io/ITMO_ICT_WebDevelopment_Docs/lab2/assignment/">условию варианта</a> учитель выставляет оценку через Django Admin и видит результаты всего класса в журнале на сайте.</p>
+<h2 id="_1">Запуск</h2>
+<p>В папке лабораторной находятся два проекта. У каждого своя база PostgreSQL и своя модель пользователя.</p>
+<table>
+<thead>
+<tr>
+<th>Что открыть</th>
+<th>Каталог</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="http://127.0.0.1:8001/">Реестр автомобилей</a></td>
+<td><code>practices</code></td>
+<td><a href="practice1.html">Модели и админка</a>, <a href="practice2.html">связи и формы</a>, <a href="practice3.html">расширение пользователя</a></td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:8000/">Доска заданий</a></td>
+<td><code>homework_board</code></td>
+<td>Задания, ответы учеников и журнал</td>
+</tr>
+</tbody>
+</table>
+<h3 id="board-setup">1. Подготовка базы и проверка проекта</h3>
+<p>Для доски я использовал Python 3.10, Django 3.2.25 и PostgreSQL 16. В папке <code>homework_board</code> рядом с <code>manage.py</code> указал в <code>.env</code> параметры подключения, секретный ключ и пароль учебных пользователей.</p>
+<p>В активированном окружении выполнил команды из папки <code>homework_board</code>.</p>
+<pre><code class="language-powershell">python manage.py migrate
+python manage.py seed_demo
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+</code></pre>
+<p>Команда <code>migrate</code> создаёт таблицы по миграциям. Команда <code>seed_demo</code> добавляет классы 9А и 9Б, пользователей, предметы, задания и ответы. При повторном запуске существующие записи сохраняются. Затем я проверил настройки и соответствие моделей миграциям. Все 13 тестов доски прошли в отдельной тестовой базе.</p>
+<p><a href="img/board-check.png"><img alt="Консоль с результатами проверки доски и запуска тестов" src="img/board-check.png" /></a></p>
+<p><em>Рис. 1. Результат проверки Django и тестов доски.</em></p>
+<h3 id="board-start">2. Запуск сайта и просмотр заданий</h3>
+<p>Запустил локальный сервер и вошёл на <a href="http://127.0.0.1:8000/">сайт</a> под логином <code>student</code>. Для остановки сервера в терминале используется <strong>Ctrl+C</strong>.</p>
+<pre><code class="language-powershell">python manage.py runserver 127.0.0.1:8000
+</code></pre>
+<p>На доске Алексея Смирнова видно 11 заданий. Пять ещё нужно выполнить, два ожидают проверки, за четыре уже выставлены оценки. На первой странице размещены шесть карточек, остальные открываются кнопкой <strong>2</strong>.</p>
+<p><a href="img/board.png"><img alt="Доска ученика со счётчиками, фильтрами и переходом на вторую страницу" src="img/board.png" /></a></p>
+<p><em>Рис. 2. Задания ученика 9А по всем предметам.</em> <a href="img/board-mobile.png">Вид на телефоне</a></p>
+<h2 id="_2">Модель данных</h2>
+<p>Я разделил условие задания и ответ. Так учитель один раз задаёт условие для класса, а у каждого ученика остаются собственные текст, время сдачи и оценка.</p>
+<p><a href="img/board-db.svg"><img alt="Связи пяти моделей доски" src="img/board-db.svg" /></a></p>
+<p><em>Рис. 3. Связи в PostgreSQL. Обозначение 1 означает одну запись, N — несколько связанных записей.</em></p>
+<table>
+<thead>
+<tr>
+<th>Модель</th>
+<th>Какие данные хранит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SchoolClass</code></td>
+<td>Уникальное название класса, например 9А.</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td>Учётная запись на основе <code>AbstractUser</code>. У ученика есть ссылка на класс, у учителя — права на проверку.</td>
+</tr>
+<tr>
+<td><code>Subject</code></td>
+<td>Название предмета. Один предмет можно использовать в разных классах.</td>
+</tr>
+<tr>
+<td><code>Assignment</code></td>
+<td>Класс, предмет, преподаватель, заголовок, условие, дата выдачи, срок сдачи и штрафы.</td>
+</tr>
+<tr>
+<td><code>Submission</code></td>
+<td>Задание, ученик, текст ответа, время отправки и оценка.</td>
+</tr>
+</tbody>
+</table>
+<p>Период выполнения равен разности <code>due_at − issued_at</code>. Срок сдачи должен быть позже даты выдачи. Пара «ученик и задание» уникальна в базе. При исправлении решения меняются текст и время одной записи.</p>
+<h2 id="django">Как Django обрабатывает ответ</h2>
+<p>В Django применяется схема MVT. На примере кнопки <strong>Отправить ответ</strong> видно, как её части соответствуют MVC.</p>
+<table>
+<thead>
+<tr>
+<th>Часть MVC</th>
+<th>Что происходит в проекте</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Контроллер</td>
+<td><code>urls.py</code> передаёт номер задания функции <code>detail</code> в <code>views.py</code>. Она проверяет доступ и передаёт текст форме <code>SubmissionForm</code>.</td>
+</tr>
+<tr>
+<td>Модель</td>
+<td>Django ORM сохраняет объект <code>Submission</code> в PostgreSQL. Автор берётся из текущей сессии, задание — из адреса страницы.</td>
+</tr>
+<tr>
+<td>Представление</td>
+<td>После сохранения браузер заново открывает карточку. Шаблон Jinja2 выводит принятый текст и его статус.</td>
+</tr>
+</tbody>
+</table>
+<p>В формы Jinja2 добавлено поле <code>{{ csrf_input }}</code>. По этому токену Django проверяет POST-запрос. Для панели администратора сохранён штатный движок DjangoTemplates.</p>
+<h2 id="_3">Принятые правила</h2>
+<ul>
+<li>Ученик видит свои результаты. Учитель видит журнал по своим заданиям, суперпользователь — по всем.</li>
+<li>Оценка — целое число от 1 до 5. Пока поле пустое, ученик может исправить решение. После проверки текст доступен только для чтения.</li>
+<li>Система принимает позднюю сдачу и отмечает опоздание. Учитель учитывает условия штрафа при выставлении оценки.</li>
+</ul>
+<h2 id="_4">Вывод</h2>
+<p>Одна запись ответа связывает ученика с заданием. После сохранения оценки в Django Admin этот балл виден в журнале учителя и на личной странице ученика. Если решения ещё нет, в журнале у ученика остаётся отметка «Не сдано».</p>
+<p><a href="interfaces.html">Пошаговая проверка интерфейсов</a> · <a href="defence.html">Результаты тестов и защита</a></p></main>
+  </div>
+</body>
+</html>

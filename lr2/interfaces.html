@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Интерфейсы и права — Лабораторные работы по веб-программированию</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #172c39; font: 17px/1.6 system-ui, sans-serif }
+    header { background: #183b49; color: white; padding: 1rem max(5vw, 1rem); display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap }
+    header small { color: #d1e6e8 }
+    header a { color: inherit; text-decoration: none }
+    .layout { max-width: 83rem; margin: auto; display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; padding: 2rem }
+    aside { align-self: start; position: sticky; top: 1rem; max-height: 92vh; overflow: auto; font-size: 16px }
+    aside nav { display: grid; gap: .35rem; margin: .55rem 0 1.4rem }
+    a { color: #14616d; text-underline-offset: .15em }
+    aside a { text-decoration: none }
+    aside a:hover, [aria-current] { text-decoration: underline }
+    [aria-current] { font-weight: 700 }
+    main { min-width: 0; overflow-wrap: anywhere }
+    img { display: block; max-width: 100%; height: auto; border: 1px solid #d5dfe2; border-radius: 5px }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; padding: 1rem; background: #edf3f4 }
+    table { display: block; overflow: auto; border-collapse: collapse }
+    td,th { border: 1px solid #cad7db; padding: .5rem; min-width: 7rem }
+    h1,h2,h3 { line-height: 1.25; scroll-margin-top: 1rem }
+    h2 { margin-top: 2.5rem }
+    main p:has(> a > img) { margin-bottom: .35rem }
+    main p:has(> a > img) + p:has(> em:first-child) { margin-top: 0; font-size: .9em; color: #48606a }
+    @media (max-width: 850px) {
+      .layout { display: block; padding: 1rem }
+      aside { position: static; max-height: none; border-bottom: 1px solid #cad7db }
+      aside nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem }
+      .toc { display: none }
+      h1 { font-size: 1.7rem }
+      h2 { font-size: 1.35rem }
+      body { font-size: 16px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong><a href="../index.html">Веб-программирование · Лабораторные работы</a></strong>
+    <small>Голинский Данила · K3340</small>
+  </header>
+  <div class="layout">
+    <aside>
+      <strong>Отчёты</strong>
+      <nav aria-label="Отчёты">
+        
+        <a href="../index.html">ЛР 1. Работа с сокетами</a>
+        
+        <a href="practice1.html">Практика 2.1</a>
+        
+        <a href="practice2.html">Практика 2.2</a>
+        
+        <a href="practice3.html">Практика 2.3</a>
+        
+        <a href="index.html">ЛР 2. Доска заданий</a>
+        
+        <a href="interfaces.html" aria-current="page">Интерфейсы и права</a>
+        
+        <a href="defence.html">Проверка и защита</a>
+        
+      </nav>
+      <div class="toc">
+        <strong>Оглавление</strong>
+        <nav aria-label="Оглавление">
+          
+          <a href="#sign-in">1. Вход и выход</a>
+          
+          <a href="#registration">2. Регистрация ученика</a>
+          
+          <a href="#create-assignment">3. Создание задания</a>
+          
+          <a href="#search">4. Поиск и переход между страницами</a>
+          
+          <a href="#open-assignment">5. Просмотр условия</a>
+          
+          <a href="#submit">6. Отправка и исправление ответа</a>
+          
+          <a href="#teacher-answers">7. Просмотр ответов учителем</a>
+          
+          <a href="#grading">8. Оценивание через Django Admin</a>
+          
+          <a href="#journal">9. Журнал всего класса</a>
+          
+          <a href="#result">10. Проверка результата учеником</a>
+          
+          <a href="#grades">11. Личные оценки</a>
+          
+          <a href="#rights">12. Проверка ограничения доступа</a>
+          
+          <a href="#_2">Вывод</a>
+          
+        </nav>
+      </div>
+    </aside>
+    <main><h1 id="_1">Интерфейсы и права</h1>
+<p>Для проверки я открыл <a href="http://127.0.0.1:8000/">доску</a> в двух окнах браузера. В обычном окне работал ученик, в приватном — учитель. Так у них были разные сеансы и можно было сразу проверить, что изменилось после отправки ответа или выставления оценки.</p>
+<table>
+<thead>
+<tr>
+<th>Роль</th>
+<th>Возможности</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Гость</td>
+<td>Регистрация ученика и вход.</td>
+</tr>
+<tr>
+<td>Ученик</td>
+<td>Выданные задания своего класса, отправка и исправление своего ответа до проверки, личные оценки.</td>
+</tr>
+<tr>
+<td>Учитель</td>
+<td>Создание и изменение своих заданий, просмотр ответов, журнал и оценивание через Django Admin.</td>
+</tr>
+<tr>
+<td>Суперпользователь</td>
+<td>Все задания и ответы, журнал любого класса, управление пользователями и справочниками.</td>
+</tr>
+</tbody>
+</table>
+<p>В адресах <code>&lt;id&gt;</code> обозначает номер записи. У задания и у каждого ответа свои номера. Снимки открываются в полном размере по нажатию.</p>
+<h2 id="sign-in">1. Вход и выход</h2>
+<p>При переходе на доску без авторизации открывается <a href="http://127.0.0.1:8000/login/">форма входа</a>. Для проверки я вводил логин ученика <code>student</code> или учителя <code>teacher</code> и пароль. После входа Django сохраняет пользователя в сессии.</p>
+<p>Кнопка выхода справа от имени отправляет <code>POST /logout/</code>. Сеанс завершается, и снова открывается форма входа.</p>
+<p><a href="img/login.png"><img alt="Форма с полями логина и пароля и ссылкой на регистрацию" src="img/login.png" /></a></p>
+<p><em>Рис. 1. Вход на сайт.</em></p>
+<h2 id="registration">2. Регистрация ученика</h2>
+<p>На <a href="http://127.0.0.1:8000/register/">странице регистрации</a> я ввёл имя, фамилию и новый логин, выбрал класс 9А и дважды ввёл пароль. После нажатия <strong>Создать аккаунт</strong> сразу открылась доска 9А. Форма создаёт ученика, выбрать в ней права учителя нельзя.</p>
+<p><a href="img/register.png"><img alt="Поля формы регистрации с выбором школьного класса" src="img/register.png" /></a></p>
+<p><em>Рис. 2. Регистрация и привязка учётной записи к классу.</em></p>
+<h2 id="create-assignment">3. Создание задания</h2>
+<p>В окне учителя нажал <a href="http://127.0.0.1:8000/assignments/new/"><strong>Добавить задание</strong></a>. Здесь указываются название, предмет, класс, время выдачи, срок сдачи, условие и штрафы. Автором автоматически становится вошедший учитель. Задание появится у учеников выбранного класса с момента выдачи.</p>
+<p>Кнопка <strong>Изменить</strong> открывает ту же форму по адресу <code>/assignments/&lt;id&gt;/edit/</code>. Если ученики уже прислали ответы, нельзя поменять класс или перенести выдачу на время позже первой сдачи.</p>
+<p><a href="img/assignment-form.png"><img alt="Форма учителя с выбором предмета, класса, дат и условий" src="img/assignment-form.png" /></a></p>
+<p><em>Рис. 3. Поля нового задания.</em></p>
+<h2 id="search">4. Поиск и переход между страницами</h2>
+<p>На <a href="http://127.0.0.1:8000/">доске ученика</a> я ввёл «Квадратные», выбрал математику и нажал <strong>Найти</strong>. Осталась карточка «Квадратные уравнения». Поиск проверяет и заголовок, и текст задания без учёта регистра.</p>
+<p>Для проверки пагинации я сбросил поиск, выбрал <strong>Срок не истёк</strong> и перешёл на вторую страницу. В адресе сохранился фильтр <code>due=upcoming</code> и появился параметр <code>page=2</code>. После нажатия <strong>Сбросить</strong> снова открылся весь список.</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>За что отвечает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q</code> и <code>subject</code></td>
+<td>Строка поиска и номер предмета</td>
+</tr>
+<tr>
+<td><code>due</code></td>
+<td>Сегодня, ближайшие семь дней, срок не истёк или уже прошёл</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Состояние работы</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>Номер страницы, до шести заданий на каждой</td>
+</tr>
+</tbody>
+</table>
+<p><a href="img/board-search.png"><img alt="Карточка, найденная по части названия и предмету" src="img/board-search.png" /></a></p>
+<p><em>Рис. 4. Результат одновременного поиска и отбора по предмету.</em></p>
+<p><a href="img/board-page2.png"><img alt="Вторая страница с сохранённым фильтром срока" src="img/board-page2.png" /></a></p>
+<p><em>Рис. 4а. На второй странице сохранён выбранный срок. Сброс возвращает к полному списку.</em></p>
+<h2 id="open-assignment">5. Просмотр условия</h2>
+<p>Нажал на карточку «Квадратные уравнения». На странице <code>/assignments/&lt;id&gt;/</code> видны два уравнения, требования к решению и срок. Разница между датами выдачи и сдачи на снимке составляет восемь дней. Под условием находится поле для ответа.</p>
+<p><a href="img/assignment.png"><img alt="Условие задания, период выполнения, штрафы и поле для решения" src="img/assignment.png" /></a></p>
+<p><em>Рис. 5. Карточка задания до первой сдачи.</em></p>
+<h2 id="submit">6. Отправка и исправление ответа</h2>
+<p>Ввёл решение и нажал <strong>Отправить ответ</strong>. Пустое поле и строка из пробелов не принимаются. После успешной отправки на странице остаются текст и время сдачи, а статус меняется на <strong>На проверке</strong>.</p>
+<p>До выставления оценки можно исправить текст и нажать <strong>Обновить ответ</strong>. Изменится время сдачи. Если оно позже срока, появится отметка «Сдано с опозданием».</p>
+<p><a href="img/board-submitted.png"><img alt="Сохранённое решение до выставления оценки и кнопка обновления" src="img/board-submitted.png" /></a></p>
+<p><em>Рис. 6. Ученик ещё может изменить решение.</em></p>
+<h2 id="teacher-answers">7. Просмотр ответов учителем</h2>
+<p>В окне учителя я открыл то же задание. На месте поля для ввода появился список решений с именами и временем отправки. Ссылка <strong>Поставить оценку</strong> ведёт к выбранному ответу в админке. У уже проверенной работы доступна ссылка <strong>Изменить оценку</strong>.</p>
+<p><a href="img/teacher-detail.png"><img alt="Список присланных решений и ссылки на проверку" src="img/teacher-detail.png" /></a></p>
+<p><em>Рис. 7. Та же карточка со стороны преподавателя.</em></p>
+<h2 id="grading">8. Оценивание через Django Admin</h2>
+<p>Перешёл по ссылке из ответа. На странице <code>/admin/board/submission/&lt;id&gt;/change/</code> учитель видит задание, имя ученика, текст, время сдачи и признак опоздания. Изменить можно только оценку. Для проверки я указал <strong>5</strong> и нажал <strong>Сохранить</strong>. Значения за пределами диапазона от 1 до 5 форма отклоняет.</p>
+<p><a href="img/admin.png"><img alt="Проверка ответа в Django Admin с редактируемым полем оценки" src="img/admin.png" /></a></p>
+<p><em>Рис. 8. Карточка ответа в панели администратора.</em></p>
+<p>Учитель входит в <a href="http://127.0.0.1:8000/admin/">Django Admin</a> под своим логином. Для этого нужны статус сотрудника и права группы «Учителя». Суперпользователь <code>admin</code> также управляет пользователями и справочниками.</p>
+<table>
+<thead>
+<tr>
+<th>Раздел в <code>/admin/board/</code></th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schoolclass/</code>, <code>subject/</code></td>
+<td>Добавление классов и предметов</td>
+</tr>
+<tr>
+<td><code>user/</code></td>
+<td>Учётные записи, классы, группы и разрешения</td>
+</tr>
+<tr>
+<td><code>assignment/</code></td>
+<td>Поиск и редактирование заданий</td>
+</tr>
+<tr>
+<td><code>submission/</code></td>
+<td>Поиск по имени, заданию или тексту, фильтры по классу, предмету, оценке и дате</td>
+</tr>
+</tbody>
+</table>
+<h2 id="journal">9. Журнал всего класса</h2>
+<p>На сайте учителя я открыл <a href="http://127.0.0.1:8000/journal/">журнал</a>, выбрал 9А и математику, затем нажал <strong>Показать</strong>. В строках перечислены все ученики, в столбцах — задания. Для проверки посмотрел на столбец «Квадратные уравнения».</p>
+<table>
+<thead>
+<tr>
+<th>Ученик</th>
+<th>В журнале</th>
+<th>Что хранится в базе</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Алина Синицына</td>
+<td>5</td>
+<td>Ответ с выставленной оценкой</td>
+</tr>
+<tr>
+<td>Вера Орлова</td>
+<td>На проверке</td>
+<td>Ответ есть, поле <code>grade</code> равно <code>NULL</code></td>
+</tr>
+<tr>
+<td>Никита Морозов</td>
+<td>Не сдано</td>
+<td>Записи ответа нет</td>
+</tr>
+</tbody>
+</table>
+<p>Сначала сервер получает состав класса и список заданий. Затем подбирает ответы по паре «ученик и задание». Так в журнал попадает даже ученик без единой сдачи, а отдельный запрос к базе для каждой ячейки не требуется.</p>
+<p><a href="img/journal.png"><img alt="Отфильтрованный журнал 9А с тремя состояниями сдачи" src="img/journal.png" /></a></p>
+<p><em>Рис. 9. Результаты класса по математике.</em></p>
+<h2 id="result">10. Проверка результата учеником</h2>
+<p>Вернулся в окно Алины Синицыной и обновил карточку. Появилась оценка <strong>5</strong>, текст решения остался доступен для чтения. Поле редактирования исчезло. Если попытаться отправить исправление напрямую через POST, сервер также проверит наличие оценки и отклонит изменение.</p>
+<p><a href="img/board-result.png"><img alt="Ученик видит своё решение и пятёрку после проверки" src="img/board-result.png" /></a></p>
+<p><em>Рис. 10. Проверенное решение «Квадратных уравнений».</em></p>
+<h2 id="grades">11. Личные оценки</h2>
+<p>Чтобы проверить расчёт среднего, открыл <a href="http://127.0.0.1:8000/grades/"><strong>Мои оценки</strong></a> под учётной записью Алексея Смирнова. У него шесть сданных работ, из них две ещё на проверке. В расчёт вошли четыре оценки. Получилось <strong>(4 + 5 + 5 + 4) / 4 = 4,5</strong>.</p>
+<p><a href="img/grades.png"><img alt="Четыре оценки, две работы на проверке и средний балл 4,5" src="img/grades.png" /></a></p>
+<p><em>Рис. 11. Собственные работы ученика и отметка об опоздании.</em></p>
+<h2 id="rights">12. Проверка ограничения доступа</h2>
+<p>Под учётной записью ученика я вручную открыл <code>/journal/</code>. Сервер вернул <strong>HTTP 403</strong>. Ученик не получил таблицу с чужими оценками. При попытке открыть задание другого класса сервер ищет его только среди доступных заданий и возвращает <strong>HTTP 404</strong>.</p>
+<p><a href="img/board-forbidden.png"><img alt="Страница отказа в доступе при попытке ученика открыть журнал" src="img/board-forbidden.png" /></a></p>
+<p><em>Рис. 12. Запрет действует и при прямом переходе по адресу.</em></p>
+<h2 id="_2">Вывод</h2>
+<p>Учитель выставил оценку один раз в Django Admin. После сохранения тот же балл появился у ученика и в журнале. Проверка под разными учётными записями показала, что ученик получает только собственные результаты.</p>
+<p><a href="index.html">Модель данных</a> · <a href="defence.html">Проверка и защита</a></p></main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практика 2.1 — Лабораторные работы по веб-программированию</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #172c39; font: 17px/1.6 system-ui, sans-serif }
+    header { background: #183b49; color: white; padding: 1rem max(5vw, 1rem); display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap }
+    header small { color: #d1e6e8 }
+    header a { color: inherit; text-decoration: none }
+    .layout { max-width: 83rem; margin: auto; display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; padding: 2rem }
+    aside { align-self: start; position: sticky; top: 1rem; max-height: 92vh; overflow: auto; font-size: 16px }
+    aside nav { display: grid; gap: .35rem; margin: .55rem 0 1.4rem }
+    a { color: #14616d; text-underline-offset: .15em }
+    aside a { text-decoration: none }
+    aside a:hover, [aria-current] { text-decoration: underline }
+    [aria-current] { font-weight: 700 }
+    main { min-width: 0; overflow-wrap: anywhere }
+    img { display: block; max-width: 100%; height: auto; border: 1px solid #d5dfe2; border-radius: 5px }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; padding: 1rem; background: #edf3f4 }
+    table { display: block; overflow: auto; border-collapse: collapse }
+    td,th { border: 1px solid #cad7db; padding: .5rem; min-width: 7rem }
+    h1,h2,h3 { line-height: 1.25; scroll-margin-top: 1rem }
+    h2 { margin-top: 2.5rem }
+    main p:has(> a > img) { margin-bottom: .35rem }
+    main p:has(> a > img) + p:has(> em:first-child) { margin-top: 0; font-size: .9em; color: #48606a }
+    @media (max-width: 850px) {
+      .layout { display: block; padding: 1rem }
+      aside { position: static; max-height: none; border-bottom: 1px solid #cad7db }
+      aside nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem }
+      .toc { display: none }
+      h1 { font-size: 1.7rem }
+      h2 { font-size: 1.35rem }
+      body { font-size: 16px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong><a href="../index.html">Веб-программирование · Лабораторные работы</a></strong>
+    <small>Голинский Данила · K3340</small>
+  </header>
+  <div class="layout">
+    <aside>
+      <strong>Отчёты</strong>
+      <nav aria-label="Отчёты">
+        
+        <a href="../index.html">ЛР 1. Работа с сокетами</a>
+        
+        <a href="practice1.html" aria-current="page">Практика 2.1</a>
+        
+        <a href="practice2.html">Практика 2.2</a>
+        
+        <a href="practice3.html">Практика 2.3</a>
+        
+        <a href="index.html">ЛР 2. Доска заданий</a>
+        
+        <a href="interfaces.html">Интерфейсы и права</a>
+        
+        <a href="defence.html">Проверка и защита</a>
+        
+      </nav>
+      <div class="toc">
+        <strong>Оглавление</strong>
+        <nav aria-label="Оглавление">
+          
+          <a href="#1">1. Проект и окружение</a>
+          
+          <a href="#2">2. Модели и связи</a>
+          
+          <a href="#3">3. Миграции</a>
+          
+          <a href="#4">4. Учебные данные</a>
+          
+          <a href="#5">5. Запуск и вход в админку</a>
+          
+          <a href="#6">6. Владельцы и автомобили</a>
+          
+          <a href="#7">7. Удостоверения и периоды владения</a>
+          
+          <a href="#8">8. Карточка по номеру</a>
+          
+          <a href="#_1">Вывод</a>
+          
+        </nav>
+      </div>
+    </aside>
+    <main><h1 id="21">Практика 2.1. Создание реестра автомобилей</h1>
+<p><strong>Выполнил</strong> Голинский Данила Владимирович, группа <strong>K3340</strong>.</p>
+<p><a href="https://rendex85.github.io/ITMO_ICT_WebDevelopment_Docs/lab2/practice1/">Задание практики 2.1</a>. Цель работы — связать владельцев с автомобилями в PostgreSQL, заполнить базу через Django Admin и открыть карточку человека по номеру.</p>
+<p>Все три практики выполнены в одном проекте. Ниже я показываю, как его подготовил и проверил. Команды запускаются из папки <code>practices</code> с активным виртуальным окружением. По нажатию на снимок открывается оригинал.</p>
+<h2 id="1">1. Проект и окружение</h2>
+<p>Создал проект <code>django_project_Golinskii</code> и приложение <code>project_first_app</code>. В проекте находятся настройки и общие маршруты. В приложении описаны таблицы, формы и обработчики запросов. Добавил приложение в <code>INSTALLED_APPS</code> и указал параметры подключения к PostgreSQL в локальном файле <code>.env</code>.</p>
+<pre><code class="language-powershell">python --version
+python -m django --version
+python manage.py check
+</code></pre>
+<p>Команда <code>check</code> проверяет конфигурацию проекта. В консоли видны версии Python и Django, а также сообщение об отсутствии ошибок.</p>
+<p><a href="img/cars-python.png"><img alt="Версии Python, Django и результат check." src="img/cars-python.png" /></a></p>
+<p><em>Рис. 1. Проверка окружения в PowerShell.</em></p>
+<h2 id="2">2. Модели и связи</h2>
+<p>По <a href="https://github.com/rendex85/ITMO_ICT_WebDevelopment_Docs/blob/main/docs/lab2/img/practice1/image5.png">схеме из задания</a> создал четыре класса в <code>project_first_app/models.py</code>. Даты владения хранятся отдельно, потому что у одной машины в разное время могут быть разные владельцы.</p>
+<table>
+<thead>
+<tr>
+<th>Модель</th>
+<th>Что хранится</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CarOwner</code></td>
+<td>Имя, фамилия, дата рождения, данные учётной записи и признак владельца автосалона</td>
+</tr>
+<tr>
+<td><code>Car</code></td>
+<td>Уникальный госномер, марка, модель и цвет</td>
+</tr>
+<tr>
+<td><code>DrivingLicense</code></td>
+<td>Номер удостоверения, категория, дата выдачи и ссылка на владельца</td>
+</tr>
+<tr>
+<td><code>Ownership</code></td>
+<td>Ссылки на владельца и автомобиль, начало и окончание периода</td>
+</tr>
+</tbody>
+</table>
+<p><a href="img/cars-db.svg"><img alt="Схема четырёх моделей реестра" src="img/cars-db.svg" /></a></p>
+<p><em>Рис. 2. Схема основных полей. Каждая запись владения связывает одного человека с одной машиной.</em></p>
+<h2 id="3">3. Миграции</h2>
+<p>Миграция описывает изменение структуры базы. После создания моделей выполнил <code>makemigrations</code>, затем применил миграции и проверил их состояние.</p>
+<pre><code class="language-powershell">python manage.py makemigrations project_first_app
+python manage.py migrate
+python manage.py showmigrations project_first_app
+</code></pre>
+<p>Файл <code>0001_initial</code> создаёт модели, а <code>0002_dealership_owner</code> добавляет признак владельца автосалона. При повторном запуске Django сообщает, что применять больше нечего. Знак <code>[X]</code> у обеих строк подтверждает, что миграции уже применены.</p>
+<p><a href="img/cars-migrate.png"><img alt="Список применённых миграций реестра." src="img/cars-migrate.png" /></a></p>
+<p><em>Рис. 3. Список применённых миграций реестра.</em></p>
+<h2 id="4">4. Учебные данные</h2>
+<p>Зарегистрировал все четыре модели в <code>admin.py</code>. Чтобы можно было повторить заполнение, добавил команду <code>seed_demo</code>. Она создаёт администратора и отправляет данные через формы админки и сайта с помощью Django Client. Подробно эти формы показаны ниже и в следующей практике.</p>
+<pre><code class="language-powershell">python manage.py seed_demo
+</code></pre>
+<p>Проверил количество записей через Django ORM. В готовом наборе семь автомобилей, шесть периодов владения и четыре удостоверения. Повторный запуск пропускает существующие записи.</p>
+<p><a href="img/cars-seed.png"><img alt="Заполнение и подсчёт записей." src="img/cars-seed.png" /></a></p>
+<p><em>Рис. 4. Числа 7, 6 и 4 соответствуют машинам, периодам и удостоверениям.</em></p>
+<h2 id="5">5. Запуск и вход в админку</h2>
+<pre><code class="language-powershell">python manage.py runserver 127.0.0.1:8001
+</code></pre>
+<p>Оставил сервер запущенным. Открыл <a href="http://127.0.0.1:8001/admin/">панель администратора</a>, ввёл логин <code>admin</code>, пароль, заданный при заполнении базы, и нажал <strong>Войти</strong>. Для самостоятельного создания дополнительного администратора есть команда <code>python manage.py createsuperuser</code>.</p>
+<p><a href="img/admin-login.png"><img alt="Вход в Django Admin реестра." src="img/admin-login.png" /></a></p>
+<p><em>Рис. 5. Вход в Django Admin реестра.</em></p>
+<p>После входа проверил, что в меню появились владельцы, автомобили, удостоверения и периоды владения. Теперь любую запись можно открыть по названию раздела.</p>
+<p><a href="img/registry-admin.png"><img alt="Главная страница админки с зарегистрированными моделями." src="img/registry-admin.png" /></a></p>
+<p><em>Рис. 6. Главная страница админки с зарегистрированными моделями.</em></p>
+<h2 id="6">6. Владельцы и автомобили</h2>
+<p>В <a href="http://127.0.0.1:8001/admin/project_first_app/carowner/">разделе владельцев</a> проверил две основные записи. У Данилы Голинского логин <code>danila</code>, у Анны Орловой — <code>orlova</code>. Отметка владельца автосалона стоит у Данилы. Отдельная учётная запись <code>admin</code> нужна для управления реестром.</p>
+<p><a href="img/admin-owners.png"><img alt="Список учётных записей и признаки владельца автосалона и сотрудника." src="img/admin-owners.png" /></a></p>
+<p><em>Рис. 7. Список учётных записей и признаки владельца автосалона и сотрудника.</em></p>
+<p>В <a href="http://127.0.0.1:8001/admin/project_first_app/car/">разделе автомобилей</a> проверил марку, модель, госномер и цвет. Через админку добавлены Audi A5, Volvo V60, Toyota Corolla и Kia Rio. Ещё три машины добавлены через форму сайта в практике 2.2.</p>
+<p><a href="img/admin-cars.png"><img alt="Все семь автомобилей после выполнения практик." src="img/admin-cars.png" /></a></p>
+<p><em>Рис. 8. Все семь автомобилей после выполнения практик.</em></p>
+<h2 id="7">7. Удостоверения и периоды владения</h2>
+<p>В <a href="http://127.0.0.1:8001/admin/project_first_app/drivinglicense/">удостоверениях</a> выбрал человека, указал номер, категорию и дату выдачи. Удостоверение связано с владельцем, поэтому оно остаётся у него и после продажи автомобиля. Номера и другие реквизиты в примерах вымышлены.</p>
+<p><a href="img/admin-licences.png"><img alt="Водительские удостоверения с категориями и датами выдачи." src="img/admin-licences.png" /></a></p>
+<p><em>Рис. 9. Водительские удостоверения с категориями и датами выдачи.</em></p>
+<p>В <a href="http://127.0.0.1:8001/admin/project_first_app/ownership/">периодах владения</a> связал каждого из двух владельцев с тремя машинами. Общие машины — Volvo и Toyota. Дата окончания у первого владельца предшествует началу следующего периода. Если дата окончания не заполнена, владение продолжается.</p>
+<p><a href="img/admin-periods.png"><img alt="Шесть записей владения для двух человек." src="img/admin-periods.png" /></a></p>
+<p><em>Рис. 10. Шесть записей владения для двух человек.</em></p>
+<h2 id="8">8. Карточка по номеру</h2>
+<p>Подключил маршруты приложения к проекту через <code>include()</code>. Путь <code>owner/&lt;int:owner_id&gt;/</code> передаёт целое число функции <code>owner_detail</code>. Она находит запись через <code>get_object_or_404</code> и передаёт владельца и историю в <code>templates/owner.html</code>.</p>
+<p>Открыл <a href="http://127.0.0.1:8001/owner/1/">карточку № 1</a> без авторизации. На странице видны Данила Голинский и его автомобили. Закрытые поля проверил отдельно в <a href="practice3.html">практике 2.3</a>.</p>
+<p><a href="img/owner-public.png"><img alt="Карточка Данилы Голинского для посетителя без входа." src="img/owner-public.png" /></a></p>
+<p><em>Рис. 11. Карточка Данилы Голинского для посетителя без входа.</em></p>
+<p>Проверил ответ сервера в другом окне PowerShell 7. Для существующего владельца получил <strong>200</strong>, для отсутствующего — <strong>404</strong>. Параметр <code>-SkipHttpErrorCheck</code> позволяет вывести код второго ответа.</p>
+<pre><code class="language-powershell">(Invoke-WebRequest http://127.0.0.1:8001/owner/1/).StatusCode
+(Invoke-WebRequest http://127.0.0.1:8001/owner/999999/ -SkipHttpErrorCheck).StatusCode
+</code></pre>
+<p><a href="img/cars-url.png"><img alt="Коды HTTP для существующей и отсутствующей записи." src="img/cars-url.png" /></a></p>
+<p><em>Рис. 12. Коды HTTP для существующей и отсутствующей записи.</em></p>
+<h2 id="_1">Вывод</h2>
+<p>Создал таблицы, связал их внешними ключами и проверил данные в двух интерфейсах. Через админку можно менять записи, а по номеру владельца — просмотреть его карточку и историю.</p>
+<p><a href="practice2.html">Перейти к практике 2.2</a></p></main>
+  </div>
+</body>
+</html>

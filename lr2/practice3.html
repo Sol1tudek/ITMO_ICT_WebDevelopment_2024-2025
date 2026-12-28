@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практика 2.3 — Лабораторные работы по веб-программированию</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #172c39; font: 17px/1.6 system-ui, sans-serif }
+    header { background: #183b49; color: white; padding: 1rem max(5vw, 1rem); display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap }
+    header small { color: #d1e6e8 }
+    header a { color: inherit; text-decoration: none }
+    .layout { max-width: 83rem; margin: auto; display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; padding: 2rem }
+    aside { align-self: start; position: sticky; top: 1rem; max-height: 92vh; overflow: auto; font-size: 16px }
+    aside nav { display: grid; gap: .35rem; margin: .55rem 0 1.4rem }
+    a { color: #14616d; text-underline-offset: .15em }
+    aside a { text-decoration: none }
+    aside a:hover, [aria-current] { text-decoration: underline }
+    [aria-current] { font-weight: 700 }
+    main { min-width: 0; overflow-wrap: anywhere }
+    img { display: block; max-width: 100%; height: auto; border: 1px solid #d5dfe2; border-radius: 5px }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; padding: 1rem; background: #edf3f4 }
+    table { display: block; overflow: auto; border-collapse: collapse }
+    td,th { border: 1px solid #cad7db; padding: .5rem; min-width: 7rem }
+    h1,h2,h3 { line-height: 1.25; scroll-margin-top: 1rem }
+    h2 { margin-top: 2.5rem }
+    main p:has(> a > img) { margin-bottom: .35rem }
+    main p:has(> a > img) + p:has(> em:first-child) { margin-top: 0; font-size: .9em; color: #48606a }
+    @media (max-width: 850px) {
+      .layout { display: block; padding: 1rem }
+      aside { position: static; max-height: none; border-bottom: 1px solid #cad7db }
+      aside nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1rem }
+      .toc { display: none }
+      h1 { font-size: 1.7rem }
+      h2 { font-size: 1.35rem }
+      body { font-size: 16px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong><a href="../index.html">Веб-программирование · Лабораторные работы</a></strong>
+    <small>Голинский Данила · K3340</small>
+  </header>
+  <div class="layout">
+    <aside>
+      <strong>Отчёты</strong>
+      <nav aria-label="Отчёты">
+        
+        <a href="../index.html">ЛР 1. Работа с сокетами</a>
+        
+        <a href="practice1.html">Практика 2.1</a>
+        
+        <a href="practice2.html">Практика 2.2</a>
+        
+        <a href="practice3.html" aria-current="page">Практика 2.3</a>
+        
+        <a href="index.html">ЛР 2. Доска заданий</a>
+        
+        <a href="interfaces.html">Интерфейсы и права</a>
+        
+        <a href="defence.html">Проверка и защита</a>
+        
+      </nav>
+      <div class="toc">
+        <strong>Оглавление</strong>
+        <nav aria-label="Оглавление">
+          
+          <a href="#1">1. Выбор модели пользователя</a>
+          
+          <a href="#2">2. Дополнительные поля в админке</a>
+          
+          <a href="#3">3. Форма создания пользователя</a>
+          
+          <a href="#4">4. Проверка после создания</a>
+          
+          <a href="#5">5. Вход под учётной записью владельца</a>
+          
+          <a href="#6">6. Личная карточка</a>
+          
+          <a href="#7">7. Проверка после выхода</a>
+          
+          <a href="#8">8. Автоматические проверки</a>
+          
+          <a href="#_1">Вывод</a>
+          
+        </nav>
+      </div>
+    </aside>
+    <main><h1 id="23">Практика 2.3. Автовладелец как пользователь</h1>
+<p><strong>Выполнил</strong> Голинский Данила Владимирович, группа <strong>K3340</strong>.</p>
+<p><a href="https://rendex85.github.io/ITMO_ICT_WebDevelopment_Docs/lab2/practice3/">Задание практики 2.3</a>. Цель — дать владельцу возможность входить по логину и паролю и хранить его дополнительные сведения в той же записи.</p>
+<h2 id="1">1. Выбор модели пользователя</h2>
+<p>В <code>project_first_app/models.py</code> создал <code>CarOwner</code> на основе <code>AbstractUser</code>. Логин, пароль и права уже есть в родительской модели. Поскольку три практики объединены в одном проекте, подключил свою модель в <code>settings.py</code> до первой миграции.</p>
+<pre><code class="language-python">AUTH_USER_MODEL = &quot;project_first_app.CarOwner&quot;
+</code></pre>
+<p>В моделях, связанных с пользователем, указал <code>settings.AUTH_USER_MODEL</code>. В формах и представлениях получаю сам класс через <code>get_user_model()</code>. В оболочке Django проверил, какой класс подключён и кому принадлежит запись № 1.</p>
+<pre><code class="language-python">from django.contrib.auth import get_user_model
+U = get_user_model()
+print(U)
+print(U.objects.get(pk=1).username)
+</code></pre>
+<p><a href="img/cars-user.png"><img alt="Django вернул класс CarOwner и логин danila." src="img/cars-user.png" /></a></p>
+<p><em>Рис. 1. Django вернул класс CarOwner и логин danila.</em></p>
+<h2 id="2">2. Дополнительные поля в админке</h2>
+<p>Перешёл в <a href="http://127.0.0.1:8001/admin/">админку реестра</a> под логином <code>admin</code>. В разделе <strong>Владельцы</strong> выбрал запись <code>danila</code> и открыл блок <strong>Сведения о владельце</strong>. За набор полей при редактировании отвечает <code>CarOwnerAdmin.fieldsets</code>. Для создания записи используется <code>add_fieldsets</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Что показывает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>birth_date</code></td>
+<td>Дата рождения, которую можно пропустить</td>
+</tr>
+<tr>
+<td><code>passport_number</code></td>
+<td>Номер паспорта</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td>Домашний адрес</td>
+</tr>
+<tr>
+<td><code>nationality</code></td>
+<td>Национальность</td>
+</tr>
+<tr>
+<td><code>is_dealership_owner</code></td>
+<td>Кто является владельцем автосалона</td>
+</tr>
+</tbody>
+</table>
+<p>Владельцем автосалона отметил <strong>Данилу Голинского</strong>. Проверка модели и ограничение PostgreSQL не позволяют одновременно назначить двух владельцев салона. Эта отметка сама по себе не даёт права войти в админку. Все даты рождения, паспортные номера и адреса в учебной базе вымышлены.</p>
+<p><a href="img/owner-extra.png"><img alt="Поля владельца в форме редактирования Django Admin." src="img/owner-extra.png" /></a></p>
+<p><em>Рис. 2. Поля владельца в форме редактирования Django Admin.</em></p>
+<h2 id="3">3. Форма создания пользователя</h2>
+<p>Открыл <a href="http://127.0.0.1:8001/owner/new/">форму нового владельца</a>. В <code>OwnerForm</code> на основе <code>UserCreationForm</code> сделал обязательными номер паспорта, адрес и национальность. В форме нет служебных полей, поэтому посетитель не может выдать себе права сотрудника или назначить себя владельцем салона.</p>
+<p>На примере Ирины Зориной ввёл логин <code>zorina</code> и дважды указал пароль. Django проверяет совпадение паролей и сохраняет хеш. Если данные некорректны, форма выводит ошибки рядом с полями.</p>
+<p><a href="img/owner-new.png"><img alt="Поля пользователя и подтверждение пароля в клиентской форме." src="img/owner-new.png" /></a></p>
+<p><em>Рис. 3. Поля пользователя и подтверждение пароля в клиентской форме.</em></p>
+<h2 id="4">4. Проверка после создания</h2>
+<p>После отправки формы открылся профиль нового пользователя. В нём есть имя, логин и дата рождения. Создание записи не выполняет вход за этого человека. Поэтому в текущем сеансе личные реквизиты скрыты.</p>
+<p><a href="img/owner-created.png"><img alt="Вид карточки после создания пользователя в тестовой базе." src="img/owner-created.png" /></a></p>
+<p><em>Рис. 4. Вид карточки после создания пользователя в тестовой базе.</em></p>
+<h2 id="5">5. Вход под учётной записью владельца</h2>
+<p>Открыл <a href="http://127.0.0.1:8001/login/">страницу входа</a>, ввёл логин <code>danila</code> и пароль владельца. Стандартное представление <code>LoginView</code> проверило данные и сохранило пользователя в сессии.</p>
+<p><a href="img/owner-login.png"><img alt="Вход в реестр под логином danila." src="img/owner-login.png" /></a></p>
+<p><em>Рис. 5. Вход в реестр под логином danila.</em></p>
+<h2 id="6">6. Личная карточка</h2>
+<p>Нажал <strong>Моя карточка</strong>. Функция <code>owner_detail</code> сопоставляет пользователя из запроса с человеком, указанным в адресе. Приватные поля видны самому владельцу и сотрудникам.</p>
+<pre><code class="language-python">&quot;show_private&quot;: request.user.is_staff or request.user == owner
+</code></pre>
+<p>У Данилы видны отметка владельца автосалона, его учебные реквизиты, удостоверение и три записи в истории владения. Поскольку старые представления используют одну модель, для отображения новых сведений не понадобилась отдельная таблица профилей.</p>
+<p><a href="img/owner.png"><img alt="Личная карточка Данилы Голинского после входа." src="img/owner.png" /></a></p>
+<p><em>Рис. 6. Личная карточка Данилы Голинского после входа.</em></p>
+<h2 id="7">7. Проверка после выхода</h2>
+<p>Нажал <strong>Выйти</strong>. Кнопка отправила POST на <code>/logout/</code>. Снова открыл <a href="http://127.0.0.1:8001/owner/1/">тот же адрес</a>. По-прежнему видны имя и машины, а паспорт, адрес, национальность и номер удостоверения отсутствуют. Значение <code>show_private</code> пересчитывается при каждом запросе.</p>
+<p><a href="img/owner-public.png"><img alt="Та же карточка для гостя без закрытых полей." src="img/owner-public.png" /></a></p>
+<p><em>Рис. 7. Та же карточка для гостя без закрытых полей.</em></p>
+<h2 id="8">8. Автоматические проверки</h2>
+<p>Из каталога <code>practices</code> проверил, что модели и миграции согласованы, и запустил тесты.</p>
+<pre><code class="language-powershell">python manage.py makemigrations --check --dry-run
+python manage.py test
+</code></pre>
+<p>Восемь тестов проверяют границы периодов владения, создание учётной записи, ошибки формы, доступ к закрытым полям, создание и удаление машины, проверку CSRF и повторное заполнение базы. Django создаёт тестовую базу и удаляет её после завершения проверок.</p>
+<p><a href="img/cars-check.png"><img alt="Результат восьми тестов реестра в PowerShell." src="img/cars-check.png" /></a></p>
+<p><em>Рис. 8. Результат восьми тестов реестра в PowerShell.</em></p>
+<h2 id="_1">Вывод</h2>
+<p>У владельца и пользователя общий идентификатор. По нему Django определяет, чья карточка открыта и какие сведения можно показать посетителю. Права сотрудника управляются отдельно от признака владения автосалоном.</p>
+<p><a href="index.html">Перейти к доске домашних заданий</a></p></main>
+  </div>
+</body>
+</html>
